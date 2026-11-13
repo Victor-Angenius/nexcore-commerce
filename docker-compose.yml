@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: backend-node-industri
+    ports:
+      - "${PORT_LUAR_BACKEND}:3000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    environment:
+      - PORT=3000
+      - REDIS_HOST=redis-service
+      - REDIS_PORT=6379
+    depends_on:
+      - redis-service
+    networks:
+      - jaringan-proyek
+
+  redis-service:
+    image: redis:latest
+    container_name: database-redis-industri
+    ports:
+      - "${PORT_LUAR_REDIS}:6379"
+    volumes:
+      - redis_data_industri:/data
+    networks:
+      - jaringan-proyek
+
+  visual-redis:
+    image: redis/redisinsight:latest
+    container_name: visual-redis-industri
+    ports:
+      - "${PORT_LUAR_INSIGHT}:5540"
+    networks:
+      - jaringan-proyek
+
+volumes:
+  redis_data_industri:
+
+networks:
+  jaringan-proyek:
+    driver: bridge
