@@ -1,60 +1,64 @@
-# NexCore Commerce - Inventory & Order Engine
+# NexCore Commerce
 
-Sistem manajemen inventaris dan pemrosesan pesanan berbasis web yang menggabungkan keandalan transaksi relasional **Oracle Database**, kecepatan akses memori **Redis**, dan layanan API **Node.js (Express)** dalam lingkungan kontainer **Docker**.
+Aplikasi web inventaris dan pemesanan: transaksi di **Oracle**, cache dan sesi di **Redis**, API **Node.js (Express)**, semuanya dijalankan dengan **Docker**.
 
-## Arsitektur & Fitur Utama
+## Fitur
 
-- **ACID Transaction & Row-Level Locking:** Proses pemesanan menggunakan `SELECT ... FOR UPDATE`, `COMMIT`, dan `ROLLBACK` pada Oracle Database untuk mencegah *race condition* dan stok minus saat terjadi transaksi bersamaan.
-- **Cache-Aside & Invalidasi Otomatis:** Katalog produk disimpan sementara di Redis (TTL 30 detik) untuk mengurangi beban query ke database utama. Setiap perubahan data (`POST`, `PUT`, `PATCH`, `DELETE`) langsung menghapus *cache* terkait agar data tetap konsisten.
-- **JWT Authentication & Redis Session:** Autentikasi berbasis *JSON Web Token* yang divalidasi terhadap penyimpanan sesi aktif di Redis, mendukung pembatalan token seketika saat pengguna keluar (*logout*) serta pembatasan hak akses berbasis peran (`ADMIN` dan `CUSTOMER`).
-- **Manajemen Media & Katalog CRUD:** Mendukung penambahan, pembaruan, dan penghapusan data produk beserta unggahan gambar lokal yang tersinkronisasi dengan sistem penyimpanan disk.
+**Toko**
+- Katalog dengan pencarian, filter stok, pengurutan, dan pagination (8 produk per halaman)
+- Pemesanan dan riwayat transaksi berhalaman
+- Panel produk terlaris dan produk yang perlu restok
+- Tema gelap dan panduan cara memesan
 
-## Teknologi yang Digunakan
+**Admin**
+- Tambah, ubah, dan hapus produk beserta gambar
+- Tambah stok cepat (+5 / +10)
 
-- **Backend:** Node.js, Express.js, `oracledb` (Thin Mode), `redis`, `jsonwebtoken`, `multer`
-- **Database & Cache:** Oracle Database 21c Express Edition (`XEPDB1`), Redis
-- **Infrastruktur:** Docker, Docker Compose, Linux (WSL 2 / Ubuntu)
-- **Frontend:** Vanilla JavaScript (ES6+), HTML5, CSS3
+**Di balik layar**
+- `SELECT ... FOR UPDATE` dengan `COMMIT`/`ROLLBACK` agar stok tidak minus saat pesanan bersamaan
+- Cache katalog di Redis (30 detik), dihapus otomatis setiap data berubah
+- Login JWT dengan sesi di Redis (24 jam), peran `ADMIN` dan `CUSTOMER`
 
-## Struktur Direktori
+## Arsitektur
+
+```mermaid
+flowchart LR
+    B[Browser] --> A[Express API]
+    A --> R[(Redis: cache dan sesi)]
+    A --> O[(Oracle XE: produk dan transaksi)]
+```
+
+## Struktur
 
 ```text
-belajar-industri/
+nexcore-commerce/
 ├── backend/
-│   ├── public/
-│   │   ├── uploads/         # Penyimpanan gambar produk
-│   │   └── index.html       # Antarmuka dashboard web
-│   ├── app.js               # Logika server, middleware, dan endpoint API
-│   ├── Dockerfile           # Konfigurasi image backend Node.js
-│   └── package.json         # Daftar dependensi aplikasi
-├── docker-compose.yml       # Orkestrasi kontainer backend dan Redis
-├── .env.example             # Template konfigurasi environment
-├── .gitignore               # Daftar pengecualian file Git
-└── README.md                # Dokumentasi proyek
+│   ├── public/          # index.html, tema.css, fitur.js, logo.png, uploads/
+│   ├── app.js           # server dan endpoint API
+│   └── Dockerfile
+├── docker-compose.yml   # backend, Redis, RedisInsight
+└── README.md
 ```
 
-## Panduan Instalasi & Menjalankan Proyek
+## Menjalankan
 
-### 1. Prasyarat Sistem
-Pastikan perangkat sudah terpasang:
-- **Docker Desktop** & **Docker Compose**
-- **Oracle Database 21c XE** berjalan pada port `1521` (contoh kontainer: `gvenzl/oracle-xe`)
-- **Git**
+### 1. Prasyarat
+Docker Desktop (sudah berjalan).
 
-### 2. Unduh Repositori
+### 2. Oracle XE
 ```bash
-git clone https://github.com
-cd nexcore-commerce
+docker run -d --name oracle-xe -p 1521:1521 -e ORACLE_PASSWORD=Oracle123 -e APP_USER=admin_toko -e APP_USER_PASSWORD=toko123 gvenzl/oracle-xe:21-slim
+docker logs -f oracle-xe
 ```
+Tunggu `DATABASE IS READY TO USE`, lalu tekan `Ctrl + C`.
 
-### 3. Persiapan Database Oracle
-Hubungkan ke instance Oracle (`XEPDB1`) sebagai `SYSDBA` atau `SYSTEM`, lalu buat pengguna khusus aplikasi dan skema tabel berikut:
+### 3. Tabel dan data awal
+```bash
+docker exec -it oracle-xe sqlplus admin_toko/toko123@localhost:1521/XEPDB1
+```
+User sudah dibuat oleh langkah 2, jadi jalankan mulai dari `CREATE TABLE`:
 
 ```sql
-CREATE USER admin_toko IDENTIFIED BY toko123;
-GRANT CONNECT, RESOURCE, UNLIMITED TABLESPACE TO admin_toko;
-
--- Login sebagai admin_toko@localhost:1521/XEPDB1, lalu jalankan:
 CREATE TABLE PRODUK (
     ID_PRODUK NUMBER PRIMARY KEY,
     NAMA_PRODUK VARCHAR2(100) NOT NULL,
@@ -79,23 +83,37 @@ VALUES (1, 'Laptop Gaming RTX', 15500000, 10, 'Laptop performa tinggi untuk komp
 COMMIT;
 ```
 
-### 4. Konfigurasi Environment
-Salin template konfigurasi menjadi file `.env` di dalam direktori `backend/`:
+### 4. Environment
+Buat `.env` di folder utama (dibaca Docker Compose), lalu salin juga ke `backend/.env` (dibaca aplikasi):
 
-```bash
-cp .env.example backend/.env
+```env
+PORT=3000
+PORT_LUAR_BACKEND=3001
+PORT_LUAR_REDIS=6379
+PORT_LUAR_INSIGHT=5540
+REDIS_HOST=redis-service
+REDIS_PORT=6379
+ORACLE_USER=admin_toko
+ORACLE_PASSWORD=toko123
+ORACLE_CONNECT_STRING=host.docker.internal:1521/XEPDB1
+JWT_SECRET=ganti_dengan_teks_acak_panjang
 ```
-Sesuaikan nilai `ORACLE_USER`, `ORACLE_PASSWORD`, `ORACLE_CONNECT_STRING`, dan `JWT_SECRET` di dalam `backend/.env`.
 
-### 5. Menjalankan Kontainer Aplikasi
-Jalankan perintah berikut dari direktori utama proyek:
-
+### 5. Jalankan
 ```bash
 docker compose up --build -d
 ```
+Aplikasi: `http://localhost:3001` · RedisInsight: `http://localhost:5540`
 
-Setelah seluruh layanan berstatus aktif, buka aplikasi melalui browser di alamat:
-`http://localhost:3001`
+## Kendala Umum
+
+| Gejala | Yang dicek |
+| :--- | :--- |
+| "Koneksi gagal" di halaman | `docker ps` (Oracle menyala?), lalu `docker compose logs backend` |
+| Port sudah dipakai | Ganti nilai `PORT_LUAR_*` di `.env` |
+| Tampilan belum berubah | Tekan `Ctrl + F5` |
+
+> Kata sandi dan akun di dokumen ini hanya untuk pengujian lokal. Ganti sebelum dipakai online. Endpoint `/transaksi` saat ini bisa diakses tanpa login.
 
 ## Akun Pengujian Default
 
