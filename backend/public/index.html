@@ -183,12 +183,15 @@
     @media (max-width: 460px) { .metrics { grid-template-columns: 1fr; } .form-row { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link href="tema.css" rel="stylesheet">
+  <link rel="icon" href="logo.png">
 </head>
 <body>
   <nav class="navbar">
     <div class="nav-inner">
       <div class="brand">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#2b3df0"/><path d="M16 0a16 16 0 0 1 0 32z" fill="#121a3a"/></svg>
+        <img class="brand-mark" src="logo.png" alt="">
         <span class="brand-name">NexCore<span>Commerce</span></span>
       </div>
       <div id="auth-area" class="auth-group"></div>
@@ -196,9 +199,10 @@
   </nav>
 
   <main class="main">
-    <header class="hero">
-      <h1>Inventaris<br>&amp; pesanan</h1>
+    <header class="poster">
+      <h1>Stok akurat.<span>Pesanan cepat.</span></h1>
       <p>Lihat stok produk, buat pesanan, dan cek riwayat transaksi dari satu halaman.</p>
+      <a href="#inventory-title">Lihat katalog</a>
     </header>
 
     <section class="metrics" aria-label="Ringkasan inventaris">
@@ -262,6 +266,7 @@
       <div id="ledger-pager" class="pager"></div>
     </section>
   </main>
+  <footer class="kaki">NexCore Commerce</footer>
 
   <dialog id="detail-dialog" aria-labelledby="detail-title"><div id="detail-content"></div></dialog>
 
@@ -1002,5 +1007,6 @@
     renderNavbar();
     loadDashboard();
   </script>
+  <script src="fitur.js"></script>
 </body>
 </html>

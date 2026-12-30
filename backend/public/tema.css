@@ -1,0 +1,79 @@
+/* Gelap, lapang, satu aksen */
+:root{--paper:#050507;--surface:#0f1014;--ink:#f5f5f7;--soft:#8e909a;--cobalt:#5ee7ff;--sky:#132a31;--butter:#1b1c22;--red:#ff6b7a;--red-bg:#2a1116;--line:1px solid #25262d;--display:"Sora",sans-serif;color-scheme:dark}
+body{font-family:"Inter",sans-serif;background:var(--paper);overflow-x:clip}
+.navbar{background:#050507cc;backdrop-filter:blur(18px);border-bottom:var(--line)}
+.btn,.page-btn{border-radius:99px;border:1px solid var(--ink)}
+.btn{background:var(--ink);color:#000}
+.btn:hover{background:var(--cobalt);border-color:var(--cobalt);color:#000}
+.btn:disabled{background:var(--ink);border-color:var(--ink)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:#4a4c56}
+.btn-logout{background:transparent;color:var(--red);border-color:var(--red)}
+.input-field{background:var(--surface);color:var(--ink);border:1px solid #2d2f37;border-radius:12px}
+.input-field:focus{border-color:var(--cobalt)}
+.poster{position:relative;left:50%;width:100vw;margin-left:-50vw;min-height:78vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:5rem 1.25rem 9rem;overflow:hidden;isolation:isolate}
+.poster::before{content:"";position:absolute;z-index:-1;left:-50%;right:-50%;bottom:-10%;height:55%;background:linear-gradient(90deg,#5ee7ff40 1px,transparent 1px) 0 0/70px 70px,linear-gradient(#5ee7ff40 1px,transparent 1px) 0 0/70px 70px;transform:perspective(420px) rotateX(62deg);-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);animation:lantai 3s linear infinite}
+@keyframes lantai{to{background-position:0 70px,0 70px}}
+.poster h1{font:700 clamp(2.8rem,8.5vw,7rem)/1 var(--display);letter-spacing:-.055em}
+.poster h1 span{display:block;color:var(--soft)}
+.poster p{margin:1.5rem 0 2rem;color:var(--soft);font-size:1.15rem;max-width:34rem}
+.poster a{background:var(--ink);color:#000;padding:.85rem 1.8rem;border-radius:99px;font-weight:600;text-decoration:none}
+.metrics{background:var(--surface);border:var(--line);border-radius:24px;box-shadow:none;gap:0;overflow:hidden}
+.metric-card,.metric-card.is-primary,.metric-card.is-role{background:none;color:var(--ink);border:0;border-right:var(--line);padding:1.8rem 1.5rem}
+.metric-value{font:600 clamp(1.2rem,1.8vw,1.6rem) var(--display);white-space:nowrap;letter-spacing:-.03em}
+.metric-card.is-primary .metric-value{color:var(--cobalt)}
+.metric-card.is-primary .metric-sub{color:var(--soft)}
+.pill,.pill-oracle,.pill-redis{background:var(--sky);color:var(--cobalt);border-color:transparent}
+.toolbar{align-items:center;padding-top:3rem}
+.toolbar-actions{flex-direction:row;flex-wrap:wrap}
+.section-title{font:600 clamp(1.7rem,3.5vw,2.6rem) var(--display);letter-spacing:-.04em}
+.catalog-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.product-card{background:var(--surface);border:var(--line);border-radius:24px;overflow:hidden;box-shadow:none;transition:transform .3s,border-color .3s}
+.product-card:hover{transform:translateY(-6px);border-color:#5ee7ff80}
+.product-card:only-child{grid-column:1/-1;display:grid;grid-template-columns:1.3fr 1fr}
+.product-card:only-child .product-visual{height:100%;min-height:420px}
+.product-card:only-child .product-body{justify-content:center;padding:3rem}
+.product-card:only-child .product-title{font-size:2.4rem}
+.product-visual,.tone-0,.tone-1,.tone-2,.tone-3,.tone-4{height:280px;border:0;color:#2c2f3a;background:radial-gradient(ellipse at 50% 90%,#262a36,#0a0b0e 70%)}
+.product-visual img{transition:transform .6s}
+.product-card:hover img{transform:scale(1.05)}
+.product-initial{left:50%;bottom:50%;transform:translate(-50%,50%)}
+.sku-tag{background:#ffffff10;color:var(--soft);border:0}
+.product-body{padding:1.5rem}
+.product-title{font:600 1.35rem var(--display);letter-spacing:-.02em}
+.product-meta{flex-wrap:wrap}
+.product-price{font:600 1.5rem var(--display)}
+.stock-ok{background:var(--sky);color:var(--cobalt)}
+.table-container,dialog{background:var(--surface);color:var(--ink);border:var(--line);border-radius:20px;box-shadow:none}
+th,.table-container th{background:#16171d;color:var(--soft)}
+td{border-color:#25262d}
+dialog::backdrop{background:#000c}
+.kaki{margin-top:5rem;border-top:var(--line);padding:2rem;text-align:center;color:var(--soft)}
+@media(max-width:800px){.product-card:only-child{display:flex}.product-card:only-child .product-visual{min-height:280px;height:280px}.metric-card{border-bottom:var(--line)}}
+@media(prefers-reduced-motion:reduce){.poster::before{animation:none}.product-card,.product-visual img{transition:none}}
+
+/* kartu ringkas, filter, ringkasan */
+img.brand-mark{width:38px;height:38px;object-fit:contain}
+.catalog-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),270px));gap:1.25rem}
+.product-card:only-child{grid-column:auto;display:flex}
+.product-visual,.product-card:only-child .product-visual,.tone-0,.tone-1,.tone-2,.tone-3,.tone-4{height:170px;min-height:0}
+.product-initial{font-size:5rem}
+.product-body,.product-card:only-child .product-body{padding:1rem;justify-content:flex-start}
+.product-title,.product-card:only-child .product-title{font-size:1.05rem}
+.product-price{font-size:1.15rem}
+.product-card .btn,.product-card .page-btn{min-height:36px;height:36px;padding:0 .8rem}
+.saring{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;margin:0 0 1.25rem}
+.saring select{width:auto}
+.chip{background:none;color:var(--soft);border:1px solid #2d2f37;border-radius:99px;padding:.5rem 1rem;margin-right:.4rem;cursor:pointer;font:inherit}
+.chip[aria-pressed=true]{background:var(--ink);color:#000}
+.halaman{display:flex;justify-content:center;gap:.5rem;margin:1.5rem 0 3rem;color:var(--soft)}
+.ringkas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1.25rem;margin-top:4rem}
+.kotak{background:var(--surface);border:var(--line);border-radius:20px;padding:1.5rem}
+.ringkas h2,.panduan h2{font:600 1.4rem var(--display);margin-bottom:1rem}
+.baris{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0}
+.kotak i{display:block;height:5px;border-radius:9px;background:var(--cobalt)}
+.panduan{margin-top:4rem}
+.panduan ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;list-style-position:inside;padding:0;margin-bottom:1.5rem}
+.panduan li{border-top:2px solid var(--cobalt);padding-top:1rem;color:var(--soft)}
+.panduan li b{color:var(--ink);display:inline;margin-right:.5rem}
+.panduan details{border-bottom:var(--line);padding:1rem 0}
+.panduan summary{cursor:pointer}
